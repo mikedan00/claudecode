@@ -97,6 +97,9 @@ def _tavily(q: str, key: str) -> list[Candidate]:
 def _duckduckgo(q: str) -> list[Candidate]:
     r = requests.post("https://html.duckduckgo.com/html/", data={"q": q}, headers=UA, timeout=TIMEOUT)
     r.raise_for_status()
+    if r.status_code == 202:  # 검색 결과 대신 봇 확인 페이지를 돌려줄 때의 응답 코드
+        raise RuntimeError("DuckDuckGo가 자동 검색을 차단했습니다. 웹 출처가 빠져 복사율이 실제보다 낮을 수 있습니다. "
+                           "검색 API 키를 설정하세요.")
     out = []
     for a in BeautifulSoup(r.text, "html.parser").select("a.result__a")[:8]:
         href = a.get("href", "")
@@ -116,6 +119,13 @@ def _wikipedia(q: str, lang: str) -> list[Candidate]:
             for i in r.json().get("query", {}).get("search", [])]
 
 
+def _error_text(e: Exception) -> str:
+    """requests 예외 문구에는 API 키가 든 URL이 포함될 수 있어 종류와 HTTP 코드만 남긴다."""
+    if isinstance(e, requests.RequestException):
+        return type(e).__name__ + (f", HTTP {e.response.status_code}" if e.response is not None else "")
+    return str(e)
+
+
 def web_search(q: str) -> tuple[list[Candidate], str | None]:
     """설정된 제공자로 검색. (결과, 오류메시지) 반환."""
     try:
@@ -127,7 +137,7 @@ def web_search(q: str) -> tuple[list[Candidate], str | None]:
             return _tavily(q, key), None
         return _duckduckgo(q), None
     except Exception as e:
-        return [], f"웹 검색 실패({type(e).__name__}): {e}"
+        return [], f"웹 검색 실패: {_error_text(e)}"
 
 
 def discover(text: str, max_queries: int = 4, use_web: bool = True, use_wiki: bool = True) -> tuple[list[Candidate], list[str]]:
@@ -164,4 +174,4 @@ def reverse_image_search(image_url: str) -> tuple[list[Candidate], str | None]:
         return [Candidate(i["link"], i.get("title", ""), i.get("source", ""), "Google Lens")
                 for i in r.json().get("visual_matches", [])[:15] if i.get("link")], None
     except Exception as e:
-        return [], f"역이미지 검색 실패({type(e).__name__}): {e}"
+        return [], f"역이미지 검색 실패: {_error_text(e)}"

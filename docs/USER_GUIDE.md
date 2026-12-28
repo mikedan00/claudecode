@@ -76,9 +76,11 @@ streamlit run app.py
 
 이 밖에 *Tasks: Run Task* 에는 **Install requirements**(패키지 설치), **Run tests**(테스트 실행)가 있습니다.
 
-### 3-3. 검색 API 키 설정 (선택)
+### 3-3. 검색 API 키 설정 (권장)
 
-키가 없어도 무료인 **DuckDuckGo** 와 **위키백과**로 검색합니다. 더 정확한 검색이나 이미지 역검색이 필요하면 키를 설정합니다.
+**뉴스·블로그 등 웹 전체에서 출처를 찾으려면 키가 필요합니다.** 아래 서비스 중 하나만 있으면 됩니다.
+
+키가 없으면 **위키백과**와 **DuckDuckGo** 로 검색을 시도하지만, DuckDuckGo 는 자동 검색을 차단하는 경우가 많습니다. 차단되면 결과 위에 경고가 뜨고 위키백과에서만 출처를 찾습니다. 이때는 복사율이 실제보다 낮게 나올 수 있습니다. 이미지 역검색에는 `SERPAPI_KEY` 가 필요합니다.
 
 1. `.streamlit/secrets.toml.example` 을 복사해 `.streamlit/secrets.toml` 을 만듭니다.
 2. 가진 키만 채웁니다.
@@ -248,7 +250,7 @@ TAVILY_API_KEY = ""                # Tavily 검색
    - Repository: `mikedan00/claudecode`
    - Branch: `main`
    - Main file path: `app.py`
-4. (선택) **Advanced settings → Secrets** 에 3-3의 `secrets.toml` 내용을 붙여넣습니다.
+4. (권장) **Advanced settings → Secrets** 에 3-3의 `secrets.toml` 내용을 붙여넣습니다.
 5. **Deploy** 를 누르면 몇 분 뒤 `https://<앱이름>.streamlit.app` 주소가 생깁니다.
 
 > 무료 배포 환경은 메모리가 작아 `faster-whisper` 는 권장하지 않습니다. `main` 에 새 코드를 올리면 자동으로 다시 배포됩니다.
@@ -262,8 +264,9 @@ TAVILY_API_KEY = ""                # Tavily 검색
 | `streamlit: command not found` | 가상환경이 켜져 있지 않습니다. 2-2의 activate 명령을 다시 실행하거나 `python -m streamlit run app.py` 로 실행하세요 |
 | `ModuleNotFoundError` | `pip install -r requirements.txt` 를 다시 실행하세요 |
 | `TypeError: unsupported operand type(s) for \|` | Python 3.9 이하입니다. 3.10 이상을 설치하세요 |
-| "웹 검색 실패" 경고 | 인터넷 연결·방화벽을 확인하세요. DuckDuckGo는 요청이 많으면 일시 차단할 수 있으니 잠시 후 다시 시도하거나 API 키를 설정하세요 |
-| 출처가 0건 | 원본이 검색 엔진에 없거나, 의역이 심해 일치하는 문장이 없는 경우입니다. 검색 질의 수를 늘리거나 의심 원본을 참조 파일로 올려보세요 |
+| "DuckDuckGo가 자동 검색을 차단했습니다" 경고 | 웹 출처가 빠진 결과이므로 출처 0건이나 낮은 복사율을 그대로 믿지 마세요. 3-3의 검색 API 키를 설정하면 해결됩니다 |
+| 그 밖의 "웹 검색 실패" 경고 | `HTTP 401`·`403` 은 API 키 오류, `HTTP 429` 는 사용량 초과입니다. HTTP 코드가 없으면 인터넷 연결·방화벽을 확인하세요 |
+| 출처가 0건 | 먼저 결과 위에 검색 실패 경고가 있는지 확인하세요. 경고가 없다면 원본이 검색 엔진에 없거나, 의역이 심해 일치하는 문장이 없는 경우입니다. 검색 질의 수를 늘리거나 의심 원본을 참조 파일로 올려보세요 |
 | AI 생성 가능성 "판단 불가" | 글이 짧습니다(40단어·3문장 이상 필요) |
 | YouTube "자막을 가져오지 못했습니다" | 자막이 없는 영상이거나 YouTube가 요청을 막은 경우입니다. 제목만 분석됩니다 |
 | PDF 분석 결과가 비어 있음 | 스캔본 PDF입니다. 텍스트가 들어 있는 PDF로 바꿔 올리세요 |

@@ -43,9 +43,10 @@ VS Code 에서는 `F5` → **Streamlit: app.py** (디버깅) 또는 `Terminal > 
 | YouTube/Shorts URL | 자막(스크립트) 추출 후 텍스트 분석 |
 | 뉴스·블로그·SNS URL | 본문 추출(로그인 필요한 SNS는 공개 미리보기 텍스트만) |
 
-## 검색 API (선택)
+## 검색 API (권장)
 
-`SERPAPI_KEY` → `GOOGLE_API_KEY`+`GOOGLE_CSE_ID` → `TAVILY_API_KEY` → (키 없음) DuckDuckGo 순으로 사용. 위키백과 API 는 항상 무료 조회.
+`SERPAPI_KEY` → `GOOGLE_API_KEY`+`GOOGLE_CSE_ID` → `TAVILY_API_KEY` → (키 없음) DuckDuckGo 순으로 사용. 위키백과 API 는 키 없이 무료 조회.
+DuckDuckGo 는 자동 검색을 차단하는 경우가 많습니다. 차단되면 앱에 경고가 뜨고 위키백과만 검색되므로, 뉴스·블로그 출처까지 찾으려면 키를 설정하세요.
 환경변수 또는 `.streamlit/secrets.toml` 로 설정합니다.
 
 ## 구조
