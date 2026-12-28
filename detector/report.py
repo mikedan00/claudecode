@@ -33,6 +33,7 @@ def to_markdown(r: dict) -> str:
         f"- 최대 어휘 유사도(의역 지표): {_pct(r['paraphrase_similarity'])}",
         f"- 독창성: {_pct(r['originality'])}",
         f"- AI 생성 가능성: {_pct(ai.get('score'))}" + (f" — {ai['basis']}" if ai.get("basis") else ""),
+        *(f"- ⚠️ {e}" for e in r["errors"]),
         "", "## 역추적된 원본 출처", "",
         "| # | 출처 | 분류 | 복사율 | 유사도 | 일치 문장 |", "|---|---|---|---|---|---|",
     ]

@@ -21,9 +21,10 @@ with st.sidebar:
     ref_files = st.file_uploader("비교할 원본 파일을 올리면 직접 대조합니다", accept_multiple_files=True, key="refs")
     st.divider()
     st.markdown(
-        "**검색 API 키(선택)** — `.streamlit/secrets.toml` 또는 환경변수\n\n"
+        "**검색 API 키(권장)** — `.streamlit/secrets.toml` 또는 환경변수\n\n"
         "`SERPAPI_KEY` · `GOOGLE_API_KEY`+`GOOGLE_CSE_ID` · `TAVILY_API_KEY`\n\n"
-        "키가 없으면 DuckDuckGo 로 검색합니다. 이미지 역검색은 `SERPAPI_KEY` 필요."
+        "키가 없으면 DuckDuckGo 를 시도하지만 차단되는 경우가 많아 위키백과만 검색될 수 있습니다. "
+        "이미지 역검색은 `SERPAPI_KEY` 필요."
     )
 
 tab_file, tab_url, tab_text = st.tabs(["📁 파일 업로드", "🔗 URL", "📝 텍스트 붙여넣기"])
@@ -60,6 +61,8 @@ if r:
     st.subheader(f"분석 결과 — {r['name']}")
     for n in r.get("notes", []):
         st.info(n)
+    for e in r.get("errors", []):
+        st.warning(e)
 
     def pct(v):
         return "N/A" if v is None else f"{v}%"
@@ -106,8 +109,6 @@ if r:
         st.write("일치하는 출처를 찾지 못했습니다.")
     if r.get("web_appearances"):
         st.write(f"역이미지 검색으로 웹상 동일·유사 이미지 {r['web_appearances']}건을 찾았습니다.")
-    for e in r.get("errors", []):
-        st.caption(f"⚠️ {e}")
 
     if r.get("meta"):
         with st.expander("메타데이터"):

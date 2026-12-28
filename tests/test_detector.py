@@ -1,5 +1,6 @@
 import io
 
+import requests
 from PIL import Image
 
 from detector import ai_detect, analyzer, images, report, search, similarity
@@ -44,6 +45,27 @@ def test_analyze_web_sources_mocked(monkeypatch):
     r = analyzer.analyze(from_bytes("q.txt", COPIED.encode()), use_web=True, use_wiki=True)
     assert r["training_overlap"] == r["copy_rate"] > 50
     assert r["sources"][0]["category"].startswith("Wikipedia")
+
+
+def _response(status, url="https://example.com"):
+    r = requests.Response()
+    r.status_code, r.url, r._content = status, url, b"<html></html>"
+    return r
+
+
+def test_duckduckgo_block_is_reported(monkeypatch):
+    monkeypatch.setattr(search, "_secret", lambda name: None)
+    monkeypatch.setattr(search.requests, "post", lambda *a, **k: _response(202))
+    r = analyzer.analyze(from_bytes("q.txt", COPIED.encode()), use_web=True, use_wiki=False)
+    assert len(r["errors"]) == 1 and "차단" in r["errors"][0]
+    assert r["errors"][0] in report.to_markdown(r)
+
+
+def test_search_error_does_not_leak_api_key(monkeypatch):
+    monkeypatch.setattr(search, "_secret", lambda name: "SECRET123")
+    monkeypatch.setattr(search.requests, "get", lambda *a, **k: _response(401, "https://serpapi.com/?api_key=SECRET123"))
+    for _, err in (search.web_search("q"), search.reverse_image_search("https://example.com/a.png")):
+        assert "401" in err and "SECRET123" not in err
 
 
 def test_ai_score_ranks_llm_style_higher():
